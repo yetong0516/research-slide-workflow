@@ -1,6 +1,6 @@
 ---
 name: research-slide-workflow
-description: Create or revise research presentations, scientific workflows and technical-route slides using concrete mechanism diagrams, traceable evidence and editable objects. Use for scientific group meetings, methods, study designs and research-agent workflows, including improvements from reference slides.
+description: Create or revise research presentations, scientific workflows and technical-route slides using concrete mechanism diagrams, traceable evidence and editable objects. Use for scientific group meetings, methods, study designs and research-agent workflows, including improvements from reference slides. Use original source figures and tables when preparing business presentations, industry reports or course presentations.
 license: LicenseRef-RSW-Noncommercial-Research-1.0
 ---
 
@@ -24,12 +24,20 @@ license: LicenseRef-RSW-Noncommercial-Research-1.0
 | 输入如何成为输出 | 字段映射、文档与结构表、转换前后对应图 |
 | 多步骤或多角色协作 | 流程节点、分支、人工关口和异常回路 |
 | 网络、矩阵或模型计算 | 与实际对象、维度及关系一致的机制小图 |
-| 已核查的数字或结果 | 原生数据图、表格或合规复用的原图 |
+| 引用他人的数据或结果 | 核对出处，优先放原图、原表或原页摘录 |
+| 自有数据或新增分析 | 可编辑图表，注明数据来源、计算方法与假设 |
 | 实际使用的工具 | 有来源的原始 logo，配具体动作标签 |
 
 小图标只帮助识别，不代替主机制图。文件夹、放大镜、钢笔等放在标题旁，并不能解释资料如何进入规则、证据如何进入初稿。画流程或机制时，先读 [机制图模式](references/mechanism-patterns.md)，按材料选择有用的模式；不把所有题目套成固定两页、三栏或一排卡片。
 
 科研技术路线通常适合原生图形、表格和连接线。生物结构或空间形态确实需要插图时，再选真实原图、合法素材或明确标识的设计插图。除非用户要求，不用人物、办公桌、3D 机器或装饰场景代替方法原理。
+
+## 商业项目、行业研究和课程汇报中的引用
+
+- 先回到原始报告、论文、厂商官网或课程材料，找到能直接支持这句话的原图、原表或原页。核对版本、时间、单位、样本和测试条件，确认可引用的范围。用于参考排版的样稿不作数据来源。
+- 有对应图表时直接放清晰原件，不为统一配色、字体或可编辑性重画图表，也不照着来源页重新制作一页。只引用局部时保留图题或表头、坐标轴、图例、单位及影响判断的脚注。按比例放大，必要时将中文解读放在图外。
+- 原文只有文字或数字时，直接摘述并标注出处。例如，访谈正文提到的几种感受可能来自同一批人，不能把它们画成互斥选项的占比图。没有找到原图就说明依据，不用生成图片补作证据。
+- 页内写明作者或机构、时间及图表号或页码，原文链接放在图片或备注中。多来源对比标“据资料整理”，自行推算标“项目测算”，分别列出来源或假设。用户明确要求重绘时注明“据原图重绘”，复核原始数值和口径。
 
 ## 组织图、文字和颜色
 
@@ -50,7 +58,7 @@ license: LicenseRef-RSW-Noncommercial-Research-1.0
 
 - 仓库已有 CLI 适合其支持的模板。需要运行时，先定位仓库副本、读其 `AGENTS.md`，在根目录执行 `npm ci`，再使用 `node cli.mjs --help` 中实际存在的命令。
 - 当前 CLI 的 `compact` 与 `proposal` 有既定页数和 schema；本 skill 不会自动把它们变成任意页数的编辑器。用户要求既有 PPT 编辑、固定短页数或自定义布局时，使用当前环境可用的 PPT 编辑工具，不伪造 CLI 模式或改题目去迁就模板。
-- 保留原生标题、正文、表格、数据图、节点与连线。独立图片可移动替换，但不声称位图内部也逐元素可编辑。
+- 新增标题、正文、自制图表、节点和连线保持可编辑。引用的原图原表独立嵌入。独立图片可移动替换，但不声称位图内部也逐元素可编辑。
 - logo 优先用项目已有原文件或官方素材，记录来源并保持比例。跨软件优先清晰 PNG；SVG 需要真实、有效的 raster fallback，不能用透明一像素图占位。不得整页栅格化来掩盖兼容问题。
 
 ## 交付前检查
