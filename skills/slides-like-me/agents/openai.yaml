@@ -1,0 +1,4 @@
+interface:
+  display_name: "像我做的 PPT"
+  short_description: "对照旧稿与亲改版本，把答辩、分享、路演和组会的取舍应用到新稿"
+  default_prompt: "使用 $slides-like-me，按本次场合学习我的同类定稿，保留原有模板和真实证据，帮我判断哪些内容应展开、删减或放到备查页。"

@@ -16,6 +16,8 @@ flowchart LR
     I --> J[渲染检查与人工核查]
 ```
 
+如果从本人旧稿或两次交稿出发，先按 [Slides Like Me 的对照方法](../skills/slides-like-me/references/compare.md)区分模板继承、局部删改和主讲范围。把可迁移的做法落实到本次汇报的听众、证据和时间限制。对照脚本不改 PPTX，不改变 CLI 模板的页数或功能。
+
 ## 1. 把题目拆成可展示的问题
 
 先用一句话说明困难会怎样影响任务，再写出方法所依赖的观察或假设。最后回到同一项任务，说明用什么对照判断方法有没有帮助。多项目汇报可以逐项检查，详见[项目叙事](../skills/research-slide-workflow/references/research-narrative.md)。
