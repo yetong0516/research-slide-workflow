@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "template": "proposal",
+  "title": "摘要缺少定量结果时的文献筛选与全文复核",
+  "language": "zh-CN",
+  "references": [
+    {
+      "id": "record",
+      "authors": "yetong0516",
+      "title": "文献筛选与人工复核：匿名记录 R-01",
+      "journal": "Research Slide Workflow",
+      "year": 2026,
+      "url": "https://github.com/yetong0516/research-slide-workflow/blob/94781d6ed2a3a996b0ca4a8c69a447f8c8ba903d/docs/preview/literature-record-workflow.png"
+    },
+    {
+      "id": "narrative",
+      "authors": "G4614",
+      "title": "从项目动机讲到方法和验证",
+      "journal": "Research Slide Workflow",
+      "year": 2026,
+      "url": "https://github.com/yetong0516/research-slide-workflow/blob/1e6face88483866cffa655222da2a10dd9db9749/skills/research-slide-workflow/references/research-narrative.md"
+    },
+    {
+      "id": "system",
+      "authors": "G4614",
+      "title": "按系统关系选择图形",
+      "journal": "Research Slide Workflow",
+      "year": 2026,
+      "url": "https://github.com/yetong0516/research-slide-workflow/blob/621d5d19a0d1fe00afc398d93a186938c2390633/skills/research-slide-workflow/references/system-diagrams.md"
+    }
+  ],
+  "slides": [
+    {
+      "kind": "background",
+      "title": "摘要只写了趋势，能直接排除这篇文献吗？",
+      "displayTitle": "文献初筛示例｜摘要只写趋势，能直接排除吗？",
+      "notes": "R-01 沿用仓库中的匿名流程图例，仅作结构示意。筛选条件为本例设定，以下各页提出验证方案，未报告实验结果。",
+      "cards": [
+        {
+          "heading": "筛选条件",
+          "caption": "本例要求论文报告模型与基线的定量比较。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "模型与基线"},
+              {"id": "2", "label": "相同评价指标"},
+              {"id": "3", "label": "可核对的数值"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "示例记录 R-01",
+          "caption": "摘要未列数值，全文是否报告仍待核对。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "摘要提及基线"},
+              {"id": "2", "label": "只描述变化趋势"},
+              {"id": "3", "label": "缺少具体数值"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "待检验的假设",
+          "caption": "若全文给出数值，直接排除就可能漏选。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "查找全文结果表"},
+              {"id": "2", "label": "核对指标与数值"},
+              {"id": "3", "label": "记录证据位置"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "比较两种筛法",
+          "caption": "同时记录多查了多少篇全文。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "固定一批记录"},
+              {"id": "2", "label": "比较误排数"},
+              {"id": "3", "label": "核算复核工作量"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          },
+          "backgroundRole": "goal"
+        }
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "研究问题",
+      "mainQuestion": "对摘要缺少定量结果的记录，补查全文能减少误排吗？",
+      "notes": "评审者不查看甲、乙的判定。两种规则之外的筛选条件保持一致，避免把规则差异与记录来源混在一起。",
+      "cards": [
+        {
+          "heading": "比较对象",
+          "caption": "两种筛法处理同一批摘要，使用相同的纳入标准。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "去重并编号"},
+              {"id": "2", "label": "固定纳入标准"},
+              {"id": "3", "label": "保留全部初筛记录"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "两种筛法",
+          "caption": "只有摘要缺少数值时，两种筛法的处理规则才有区别。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "同一份摘要"},
+              {"id": "2", "label": "甲直接排除"},
+              {"id": "3", "label": "乙查阅全文"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "1", "to": "3"}]
+          }
+        },
+        {
+          "heading": "判定依据",
+          "caption": "对照独立评审结果，逐条找出误排的合格文献。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "独立评审全文"},
+              {"id": "2", "label": "解决评审分歧"},
+              {"id": "3", "label": "按编号核对判定"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "research",
+      "title": "先把“没有报告”和“无法判断”分开",
+      "notes": "只写“表现更好”不能填写具体数值。全文明确未报告定量结果与无法取得全文，要在记录中分别编码。",
+      "cards": [
+        {
+          "heading": "摘要能告诉我们什么？",
+          "caption": "以 R-01 为例，摘要提到了模型和基线，却没有提供可比较的数值。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "记录编号 R-01"},
+              {"id": "2", "label": "定位摘要中的比较对象"},
+              {"id": "3", "label": "标记缺少定量结果"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "全文需要核对什么？",
+          "caption": "核对两种方法是否针对相同任务和指标。全文不可得时保留待复核状态。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "定位原文页码与表号"},
+              {"id": "2", "label": "核对比较对象和指标"},
+              {"id": "3", "label": "摘录双方的数值或记录缺项"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "research",
+      "title": "补查全文后，如何回到原记录判定？",
+      "notes": "左图上方箭头发出请求，下方箭头返回证据。右图回到同一记录重新判定，保留原判和修改理由。已核对的字段不再重复送审。",
+      "cards": [
+        {
+          "heading": "初筛员与复核员如何交接？",
+          "caption": "双方都用 R-01 标记这篇文献。\n复核员在摘录旁注明页码和表号。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "horizontal",
+            "nodes": [
+              {"id": "1", "label": "初筛员\n标记缺项"},
+              {"id": "2", "label": "复核员\n查阅全文"}
+            ],
+            "edges": [{"from": "1", "to": "2", "label": "缺项清单"}, {"from": "2", "to": "1", "label": "原文摘录"}]
+          }
+        },
+        {
+          "heading": "何时重新判定？",
+          "caption": "查不到全文时，R-01 保留为待复核。\n依据充分后再判定纳入或排除。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "核对 R-01 的筛选依据"},
+              {"id": "2", "label": "首次发现缺项，申请复核"},
+              {"id": "3", "label": "取得全文，回填核对结果"},
+              {"id": "4", "label": "依据充分，记录判定及理由"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}, {"from": "3", "to": "1"}, {"from": "1", "to": "4"}]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "research",
+      "title": "如何同时比较误排和复核工作量？",
+      "notes": "比较同一记录在两种规则下的去向，分别列出甲误排而乙保留、乙误排而甲保留的情况。待复核不等同于已纳入，须报告未决记录的去向。独立评审的工作量不计入任一筛法。",
+      "cards": [
+        {
+          "heading": "在同一批合格记录中查误排",
+          "caption": "比较甲、乙各自排除了多少条合格记录。\n若乙未减少误排，假设就得不到支持。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "独立评审确认符合条件"},
+              {"id": "2", "label": "对照甲、乙各自的排除清单"},
+              {"id": "3", "label": "逐条核实判定不同的记录"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "把额外工作量单独列出",
+          "caption": "按编号统计乙额外查阅的全文数。\n未决记录单列，不能算作正确排除。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "汇总两种筛法的查阅记录"},
+              {"id": "2", "label": "核对乙额外查阅的全文"},
+              {"id": "3", "label": "另列仍待复核的记录"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "plan",
+      "title": "研究计划",
+      "notes": "拟交付筛选规则、同一批记录的逐条判定表、分歧复核日志和比较表。该计划没有预设工作量或效果。",
+      "cards": [
+        {
+          "heading": "约定判据",
+          "caption": "先写明什么样的比较符合条件。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "明确任务与指标"},
+              {"id": "2", "label": "约定缺项处理"},
+              {"id": "3", "label": "保存筛选规则"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "记录初判",
+          "caption": "两种规则用同一批摘要。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "锁定记录清单"},
+              {"id": "2", "label": "分别执行两种规则"},
+              {"id": "3", "label": "保存判定理由"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "独立核对",
+          "caption": "评审者看不到两种筛法的判定。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "独立查阅全文"},
+              {"id": "2", "label": "核实分歧"},
+              {"id": "3", "label": "保留未决记录"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        },
+        {
+          "heading": "比较结果",
+          "caption": "同时报告筛选表现和复核成本。",
+          "statementType": "proposed",
+          "visual": {
+            "type": "diagram",
+            "role": "design",
+            "direction": "vertical",
+            "nodes": [
+              {"id": "1", "label": "按编号匹配"},
+              {"id": "2", "label": "统计误排与待复核"},
+              {"id": "3", "label": "汇总额外查阅量"}
+            ],
+            "edges": [{"from": "1", "to": "2"}, {"from": "2", "to": "3"}]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "references",
+      "title": "示例来源与制图依据",
+      "displayTitle": "示例来源与制图依据",
+      "notes": "下列仓库材料用于说明匿名示例与制图方法。没有引用实证研究，也没有对两种筛法作出效果结论。"
+    }
+  ]
+}

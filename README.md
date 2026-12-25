@@ -29,11 +29,26 @@
 
 ![匿名记录 R-01：摘要摘录对应判定表，缺项触发全文复核并回写原记录](docs/preview/literature-record-workflow.png)
 
+### 摘要只写趋势，能直接排除这篇文献吗？
+
+沿用上图的 R-01，比较两种筛法。甲在摘要缺少数值时直接排除，乙先查全文。两组处理相同的记录，最后对照独立评审的判定，比较误排数和额外查阅的全文数。
+
+![第 4 页，初筛员发出缺项清单，复核员返回原文摘录，补齐依据后重新判定 R-01](docs/preview/screening-feedback.png)
+
+[下载七页可编辑 PPT](examples/feedback/example.pptx) · [查看示例与修改方法](examples/feedback/README.md)
+
+这是一份拟议方案，未报告实测效果。第 4 页的箭头、标签和节点都能单独编辑。安装依赖后运行 `npm run demo:feedback` 即可在 `build/feedback/` 下重新生成。
+
 ## 可安装的科研 PPT Skill
 
 [`skills/research-slide-workflow/SKILL.md`](skills/research-slide-workflow/SKILL.md) 把图文修改经验整理为可复用的代理技能，适合科研组会、方法原理、技术路线和科研 Agent 工作流，也支持根据用户参考图修改已有 PPT。
 
-流程页用短标签和箭头连接步骤，在关键节点内画文档、判定表或实际产物。 [机制图参考](skills/research-slide-workflow/references/mechanism-patterns.md)
+| 遇到的问题 | 先看哪份指南 |
+| --- | --- |
+| 缩短汇报后，听众不清楚为什么选这个方法 | [项目叙事](skills/research-slide-workflow/references/research-narrative.md)把研究困难、关键观察和验证方法连起来 |
+| 流程只有步骤名，看不出信息如何变化 | [机制图模式](skills/research-slide-workflow/references/mechanism-patterns.md)用一条记录串起输入、判定与回写 |
+| 画成一排箭头后，谁在等待、谁在反馈都看不出来 | [系统图与时序图](skills/research-slide-workflow/references/system-diagrams.md)按交互、时间或控制关系选图 |
+| 准备交付，需要复核图表出处、文字和图片兼容性 | [交付检查清单](skills/research-slide-workflow/references/quality-checks.md)逐页核对最终文件 |
 
 在 Codex 里，可以请它从 [GitHub 技能目录](https://github.com/yetong0516/research-slide-workflow/tree/main/skills/research-slide-workflow)安装，再用 `$research-slide-workflow` 调用。技能可以独立安装，包含机制图参考和只依赖 Python 标准库的图片检查器。运行下文的 CLI 模板需要完整仓库、Node.js 和 npm 依赖。
 

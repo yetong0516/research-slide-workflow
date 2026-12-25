@@ -207,8 +207,15 @@ function arrowSegment(slide, start, end, context, arrow = true, width = 1.4) {
 function addDiagram(slide, visual, frame, context) {
   const vertical = visual.direction === 'vertical';
   const count = visual.nodes.length;
-  const gap = vertical ? Math.min(0.23, frame.h/(count*3)) : Math.min(0.34, frame.w/(count*5));
-  const nodeW = vertical ? Math.min(frame.w-0.30, 3.35)
+  const index = new Map(visual.nodes.map((node, i) => [node.id, i]));
+  const span = edge => Math.abs(index.get(edge.from)-index.get(edge.to));
+  const bypasses = visual.edges.filter(edge => span(edge) > 1)
+    .sort((a, b) => span(a)-span(b) || index.get(a.from)-index.get(b.from) || index.get(a.to)-index.get(b.to));
+  const laneCount = Math.ceil(bypasses.length/2);
+  const hasMessages = visual.edges.some(edge => edge.label !== undefined);
+  const gap = hasMessages ? Math.min(1.85, frame.w*0.38)
+    : vertical ? Math.min(0.23, frame.h/(count*3)) : Math.min(0.34, frame.w/(count*5));
+  const nodeW = vertical ? Math.min(frame.w-2*Math.max(0.15, 0.035+0.12*laneCount), 3.35)
     : (frame.w-0.16-(count-1)*gap)/count;
   const nodeH = vertical ? Math.min(0.85, (frame.h-0.30-(count-1)*gap)/count)
     : Math.min(1.12, Math.max(0.66, frame.h*0.30));
@@ -216,44 +223,47 @@ function addDiagram(slide, visual, frame, context) {
   const boxes = new Map(visual.nodes.map((node, i) => [node.id, {
     x: vertical ? frame.x+(frame.w-nodeW)/2 : frame.x+0.08+i*(nodeW+gap),
     y: vertical ? frame.y+(frame.h-totalHeight)/2+i*(nodeH+gap) : frame.y+(frame.h-nodeH)/2,
-    w: nodeW, h: nodeH, index: i,
+    w: nodeW, h: nodeH,
   }]));
-  // Nonadjacent links travel outside the node row/column, so they never cross labels.
-  for (const [i, edge] of (visual.edges ?? []).entries()) {
+  // Work along the node sequence and across it, transposing only at draw time.
+  const point = (along, across) => vertical ? {x: across, y: along} : {x: along, y: across};
+  const center = vertical ? frame.x+frame.w/2 : frame.y+frame.h/2;
+  const thickness = vertical ? nodeW : nodeH;
+  const length = vertical ? nodeH : nodeW;
+  const start = box => vertical ? box.y : box.x;
+  for (const edge of visual.edges) {
     const from = boxes.get(edge.from), to = boxes.get(edge.to);
-    if (!from || !to) continue; // validateSpec rejects unresolved node IDs.
-    const adjacent = Math.abs(from.index-to.index) === 1;
-    if (vertical) {
-      const forward = to.index > from.index;
-      if (adjacent) {
-        arrowSegment(slide,
-          { x: from.x+from.w/2, y: forward ? from.y+from.h : from.y },
-          { x: to.x+to.w/2, y: forward ? to.y : to.y+to.h }, context);
-      } else {
-        const right = i%2 === 0;
-        const lane = right ? frame.x+frame.w-0.035 : frame.x+0.035;
-        const start = { x: right ? from.x+from.w : from.x, y: from.y+from.h/2 };
-        const end = { x: right ? to.x+to.w : to.x, y: to.y+to.h/2 };
-        arrowSegment(slide, start, { x: lane, y: start.y }, context, false);
-        arrowSegment(slide, { x: lane, y: start.y }, { x: lane, y: end.y }, context, false);
-        arrowSegment(slide, { x: lane, y: end.y }, end, context);
-      }
-    } else {
-      const forward = to.index > from.index;
-      if (adjacent) {
-        arrowSegment(slide,
-          { x: forward ? from.x+from.w : from.x, y: from.y+from.h/2 },
-          { x: forward ? to.x : to.x+to.w, y: to.y+to.h/2 }, context);
-      } else {
-        const above = i%2 === 0;
-        const lane = above ? frame.y+0.06 : frame.y+frame.h-0.06;
-        const start = { x: from.x+from.w/2, y: above ? from.y : from.y+from.h };
-        const end = { x: to.x+to.w/2, y: above ? to.y : to.y+to.h };
-        arrowSegment(slide, start, { x: start.x, y: lane }, context, false);
-        arrowSegment(slide, { x: start.x, y: lane }, { x: end.x, y: lane }, context, false);
-        arrowSegment(slide, { x: end.x, y: lane }, end, context);
-      }
+    if (span(edge) !== 1) continue;
+    const forward = start(from) < start(to);
+    const reciprocal = visual.edges.some(other => other.from === edge.to && other.to === edge.from);
+    const offset = reciprocal ? Math.min(0.18, thickness/5) : 0;
+    const track = center + (forward ? -offset : offset);
+    arrowSegment(slide, point(start(from)+(forward ? length : 0), track),
+      point(start(to)+(forward ? 0 : length), track), context);
+    // Labelled pairs reserve a central gap. Keep text outside the two arrows.
+    if (edge.label !== undefined) {
+      addText(slide, edge.label, {
+        x: frame.x+(frame.w-gap)/2+0.02, y: track+(forward ? -0.33 : 0.03), w: gap-0.04, h: 0.30,
+      }, context, Math.min(15, Math.floor((gap-0.08)*72/[...edge.label].length)),
+      { align: 'center', bold: true, color: context.colors.green });
     }
+  }
+
+  // Shorter bypasses run closer to the nodes. Alternate sides and separate the
+  // attachment points too, so paths sharing a node do not hide each other's tips.
+  const margin = ((vertical ? frame.w : frame.h)-thickness)/2;
+  for (const [i, edge] of bypasses.entries()) {
+    const side = i%2 === 0 ? -1 : 1;
+    const boundary = center + side*thickness/2;
+    const lane = boundary + side*(margin-0.035)*(Math.floor(i/2)+1)/laneCount;
+    const port = id => {
+      const peers = bypasses.filter((e, j) => j%2 === i%2 && (e.from === id || e.to === id));
+      return start(boxes.get(id)) + length*(peers.indexOf(edge)+1)/(peers.length+1);
+    };
+    const a = port(edge.from), b = port(edge.to);
+    arrowSegment(slide, point(a, boundary), point(a, lane), context, false);
+    arrowSegment(slide, point(a, lane), point(b, lane), context, false);
+    arrowSegment(slide, point(b, lane), point(b, boundary), context);
   }
   for (const node of visual.nodes) {
     const box = boxes.get(node.id);

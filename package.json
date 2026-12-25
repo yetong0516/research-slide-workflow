@@ -12,6 +12,7 @@
     "demo": "node cli.mjs demo --template proposal --final",
     "demo:proposal": "node cli.mjs demo --template proposal --final",
     "demo:compact": "node cli.mjs demo --template compact --dir build/compact",
+    "demo:feedback": "node cli.mjs build examples/feedback/spec.json --out build/feedback/research-slides.pptx",
     "demo:sepsis": "node cli.mjs demo --template proposal --example sepsis --dir build/sepsis",
     "validate:demo": "node cli.mjs validate examples/demo/spec.json"
   },

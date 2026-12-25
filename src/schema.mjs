@@ -235,16 +235,25 @@ export function validateSpec(input) {
           `${at} native diagrams describe proposed concepts, not empirical evidence`);
         check(['horizontal', 'vertical'].includes(visual.direction),
           `${at}.diagram.direction must be horizontal or vertical`);
-        const nodes = list(visual.nodes), ids = new Set(nodes.map(node => node.id));
+        const nodes = list(visual.nodes), ids = new Set(nodes.map(node => node?.id));
         check(Array.isArray(visual.nodes) && nodes.length >= 2 && nodes.length <= 5,
           `${at}.diagram needs 2–5 labelled nodes`);
-        check(ids.size === nodes.length && nodes.every(node => nonempty(node.id)
+        check(ids.size === nodes.length && nodes.every(node => nonempty(node?.id)
           && nonempty(node.label) && [...node.label].length <= 40),
         `${at}.diagram node IDs must be unique and labels 1–40 characters`);
         check(Array.isArray(visual.edges) && visual.edges.length >= 1 && visual.edges.length <= 8,
           `${at}.diagram needs 1–8 edges`);
-        check(list(visual.edges).every(edge => ids.has(edge.from) && ids.has(edge.to)
+        const edges = list(visual.edges);
+        check(edges.every(edge => edge && ids.has(edge.from) && ids.has(edge.to)
           && edge.from !== edge.to), `${at}.diagram edges must join distinct known nodes`);
+        if (edges.some(edge => edge?.label !== undefined)) {
+          check(nodes.length === 2 && visual.direction === 'horizontal'
+            && new Set(edges.map(edge => edge?.from)).size === edges.length,
+          `${at}.diagram edge labels need two horizontal nodes and at most one arrow per direction`);
+          check(edges.every(edge => edge?.label === undefined || (nonempty(edge.label)
+            && [...edge.label].length <= 6 && !/[\r\n]/.test(edge.label))),
+          `${at}.diagram edge labels must be 1–6 characters on one line`);
+        }
       }
       if (visual.type === 'image') {
         check(nonempty(visual.path), `${at}.visual.path is required`);

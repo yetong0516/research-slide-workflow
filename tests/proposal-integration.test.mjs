@@ -137,3 +137,25 @@ test('imported reviewed figures resolve relative to their evidence file in run a
     assert.deepEqual(await fs.readFile(path.join(dir,'another-plan','assets','figure.png')),image);
   } finally {await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('labelled exchanges are limited to one short message per direction between two horizontal nodes', async () => {
+  const spec = JSON.parse(await fs.readFile(path.join(root, 'examples/feedback/spec.json'), 'utf8'));
+  assert.doesNotThrow(() => validateSpec(spec));
+  const result = await validateWorkflowSpec(spec);
+  assert.equal(result.publishable, false);
+  await assert.rejects(validateWorkflowSpec(spec, {final: true}), /validation failed/);
+  for (const change of [
+    v => { v.direction = 'vertical'; },
+    v => { v.nodes.push({id: 'third', label: '第三方'}); },
+    v => { v.edges.push({...v.edges[0]}); },
+    ...['', ' ', null, 42, '分\n行', '这个标签有七字'].map(label => v => { v.edges[0].label = label; }),
+  ]) {
+    const invalid = structuredClone(spec);
+    change(invalid.slides[3].cards[0].visual);
+    assert.throws(() => validateSpec(invalid), /diagram edge labels/);
+  }
+  const visual = spec.slides[3].cards[0].visual;
+  visual.edges.pop();
+  visual.edges[0].label = '全文复核清单';
+  assert.doesNotThrow(() => validateSpec(spec));
+});
