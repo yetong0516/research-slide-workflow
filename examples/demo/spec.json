@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "title": "公开科研PPT流程示例",
+  "title": "脓毒症研究中的常规检验与免疫表型",
   "topic": "常规检验与免疫表型：拟议研究设计",
   "language": "zh",
   "subtitle": "公开证据＋可替换AI示意图＋原生可编辑文字与数据图",
@@ -9,7 +9,21 @@
     "fonts": {
       "eastAsian": "微软雅黑",
       "latin": "Arial"
-    }
+    },
+    "colors": {
+      "green": "142F4D",
+      "text": "18354B",
+      "muted": "52657A",
+      "teal": "367394",
+      "mint": "65B6BC",
+      "bg": "FFFFFF"
+    },
+    "panelColors": [
+      "2364BA",
+      "007E7A",
+      "7450AE",
+      "C25223"
+    ]
   },
   "references": [
     {
@@ -242,7 +256,7 @@
     {
       "id": "background",
       "kind": "background",
-      "title": "研究背景：疾病负担与候选信息",
+      "title": "脓毒症研究背景与待验证的问题",
       "subtitle": "文献数据与拟议研究问题分别标示",
       "notice": "GBD为历史全年龄模型估计；PCT结果主要来自旧定义危重队列，不代表本项目表现。",
       "cards": [
@@ -384,7 +398,7 @@
         {
           "id": "bg-question",
           "heading": "候选信息",
-          "caption": "拟议：检验免疫能否增加临床基准信息",
+          "caption": "拟检验免疫指标的\n额外预测价值",
           "statementType": "proposed",
           "visual": {
             "type": "image",
@@ -406,19 +420,19 @@
     {
       "id": "research-one",
       "kind": "research",
-      "title": "研究内容一：拟议人群与测量框架",
+      "title": "临床研究设计｜从多源病历到随访结局",
       "notice": "本示例为非商业科研共享的通用拟议研究设计，不包含项目样本量、未公开结果或已完成验证。",
       "cards": [
         {
           "id": "r1-database",
-          "heading": "统一资料",
-          "caption": "拟议：建立可追溯索引并去重",
+          "heading": "资料整合",
+          "caption": "关联病历与检验记录\n核对编号并去重",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/mother-database.png",
             "role": "design",
-            "alt": "拟议：建立可追溯索引并去重",
+            "alt": "关联病历与检验记录，核对编号并去重",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -430,14 +444,14 @@
         },
         {
           "id": "r1-cohort",
-          "heading": "临床人群",
-          "caption": "拟议：区分识别与预后研究线",
+          "heading": "研究人群",
+          "caption": "区分识别与预后任务\n分别确定纳入人群",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/clinical-cohort.png",
             "role": "design",
-            "alt": "拟议：区分识别与预后研究线",
+            "alt": "区分识别与预后任务，分别确定纳入人群",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -449,14 +463,14 @@
         },
         {
           "id": "r1-inputs",
-          "heading": "测量模块",
-          "caption": "拟议：按实际检测形成分析子集",
+          "heading": "测量项目",
+          "caption": "按实际检测的项目\n划分分析子集",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/measured-inputs.png",
             "role": "design",
-            "alt": "拟议：按实际检测形成分析子集",
+            "alt": "按实际检测的项目，划分分析子集",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -469,7 +483,7 @@
         {
           "id": "r1-time",
           "heading": "时间与结局",
-          "caption": "拟议：分别预设采样窗与预测起点",
+          "caption": "预设采样时间窗\n标明预测起点",
           "statementType": "proposed",
           "visual": {
             "type": "image",
@@ -491,19 +505,19 @@
     {
       "id": "research-two",
       "kind": "research",
-      "title": "研究内容二：拟议增量评价与验证",
+      "title": "模型比较｜免疫指标能否提供额外信息",
       "notice": "本示例为非商业科研共享的通用拟议研究设计，不包含项目样本量、未公开结果或已完成验证。",
       "cards": [
         {
           "id": "r2-baseline",
           "heading": "临床基准",
-          "caption": "拟议：预设临床基准模型M1",
+          "caption": "用常规临床信息\n建立基准模型 M1",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/paired-models.png",
             "role": "design",
-            "alt": "拟议：预设临床基准模型M1",
+            "alt": "用常规临床信息，建立基准模型 M1",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -515,8 +529,8 @@
         },
         {
           "id": "r2-increment",
-          "heading": "加入免疫",
-          "caption": "拟议：M2仅增加实际免疫项目",
+          "heading": "免疫信息",
+          "caption": "M2 在 M1 上仅增加\n实测免疫指标",
           "statementType": "proposed",
           "visual": {
             "type": "image",
@@ -535,13 +549,13 @@
         {
           "id": "r2-internal",
           "heading": "内部验证",
-          "caption": "拟议：同患者重采样与评价",
+          "caption": "按患者重采样\n在相同记录上比较",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/patient-validation.png",
             "role": "design",
-            "alt": "拟议：同患者重采样与评价",
+            "alt": "按患者重采样，在相同记录上比较",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -553,14 +567,14 @@
         },
         {
           "id": "r2-external",
-          "heading": "独立验证",
-          "caption": "拟议：冻结后在外部人群直接应用",
+          "heading": "外部验证",
+          "caption": "固定模型后\n在独立人群中检验",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/external-validation.png",
             "role": "design",
-            "alt": "拟议：冻结后在外部人群直接应用",
+            "alt": "固定模型后，在独立人群中检验",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -576,19 +590,19 @@
     {
       "id": "plan",
       "kind": "plan",
-      "title": "后续计划：拟议四阶段推进",
+      "title": "研究计划｜从纳入标准到外部验证",
       "notice": "本示例为非商业科研共享的通用拟议研究设计，不包含项目样本量、未公开结果或已完成验证。",
       "cards": [
         {
           "id": "p-rules",
-          "heading": "规则与补查",
-          "caption": "拟议：先定人群、时间和结局规则",
+          "heading": "确定规则",
+          "caption": "明确纳入条件\n约定时间窗与结局",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/clinical-cohort.png",
             "role": "design",
-            "alt": "拟议：先定人群、时间和结局规则",
+            "alt": "明确纳入条件，约定时间窗与结局",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -600,14 +614,14 @@
         },
         {
           "id": "p-data",
-          "heading": "分析集与方案",
-          "caption": "拟议：确认有效数据并预设统计方案",
+          "heading": "制定方案",
+          "caption": "核对可用记录\n预先确定统计方法",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/mother-database.png",
             "role": "design",
-            "alt": "拟议：确认有效数据并预设统计方案",
+            "alt": "核对可用记录，预先确定统计方法",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -619,14 +633,14 @@
         },
         {
           "id": "p-model",
-          "heading": "开发与内部验证",
-          "caption": "拟议：评价增量并冻结模型",
+          "heading": "开发与验证",
+          "caption": "评价新增指标的贡献\n固定模型参数",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/patient-validation.png",
             "role": "design",
-            "alt": "拟议：评价增量并冻结模型",
+            "alt": "评价新增指标的贡献，固定模型参数",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -638,14 +652,14 @@
         },
         {
           "id": "p-external",
-          "heading": "外部与补充",
-          "caption": "拟议：外部验证，按需补充证据",
+          "heading": "独立复核",
+          "caption": "在外部人群中验证\n记录仍缺少的证据",
           "statementType": "proposed",
           "visual": {
             "type": "image",
             "path": "assets/external-validation.png",
             "role": "design",
-            "alt": "拟议：外部验证，按需补充证据",
+            "alt": "在外部人群中验证，记录仍缺少的证据",
             "provenance": {
               "kind": "ai-generated",
               "source": "AI-generated generic scientific design; repository-authorized redistribution",
@@ -661,7 +675,7 @@
     {
       "id": "references",
       "kind": "references",
-      "title": "真实参考文献与图示来源",
+      "title": "参考文献与图示来源",
       "subtitle": "公开数字可追溯；设计图不代表观察结果",
       "notice": "图示为用于成品展示的AI通用设计；原文图未转载。数值图由公开文献事实重绘。",
       "notes": "参考文献题名/年份/DOI/PMID的元数据核查与数字/图证据独立核查分开。示例claims保留Codex source review记录，未伪称真人审核，也不将自动excerpt匹配等同证据已核查。六幅PNG无个人信息或未公开数据，作者提供的模板与例图可按本仓库非商业科研许可使用；商用需另行书面授权，已合法授予的旧MIT权利保留。"

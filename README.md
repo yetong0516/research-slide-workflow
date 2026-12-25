@@ -10,30 +10,47 @@
 
 ## 示例预览
 
-植物来源天然产物抗流感开题范例，共八页。 [下载可编辑 PPT](examples/natural-antiviral/example.pptx)
+[![临床研究设计第 2 页，资料整合、研究人群、测量项目与随访结局](docs/preview/clinical-design.png)](docs/preview/clinical-design.png)
 
-### 研究计划
+**临床研究设计** · 第 2 页用四组插图讲清病历和检验记录如何关联、哪些人进入分析，以及从何时开始预测。插图可独立替换，标题和图注可直接编辑。
 
-![第 7 页研究计划：四阶段示意图与可编辑流程节点](docs/preview/natural-antiviral-illustrated-roadmap.png)
+[下载 5 页 PPT](examples/demo/example.pptx) · [查看源文件](examples/demo/spec.json) · [查看插图来源](examples/demo/assets/manifest.json)
+
+| 文献数据与研究问题 | 初筛与全文复核 |
+| :--- | :--- |
+| [![三张原生柱状图与一张拟议研究示意图](docs/preview/clinical-evidence.png)](docs/preview/clinical-evidence.png) | [![初筛员发出缺项清单，复核员返回摘录，重新判定原记录](docs/preview/screening-feedback.png)](docs/preview/screening-feedback.png) |
+| 临床示例第 1 页。前三栏用可编辑柱状图展示文献数据，末栏提出待验证的问题。 | 复核示例第 4 页。左图标明两人传递的材料，右图展示证据如何回到原记录。 |
+| [查看文献和图表数据](examples/demo/spec.json) | [下载 7 页 PPT](examples/feedback/example.pptx) · [修改方法](examples/feedback/README.md) |
 
 <details>
-<summary>查看第 1 页研究背景和第 2 页科学问题</summary>
+<summary>查看天然产物开题示例的研究背景、科学问题和研究计划</summary>
 
-![研究背景：人群数据、临床研究和前临床原图](docs/preview/natural-antiviral-background.png)
+[下载 8 页 PPT](examples/natural-antiviral/example.pptx) · [核对文献与插图来源](examples/natural-antiviral/README.md)
 
-![科学问题：研究对象、核心比较与解释目标](docs/preview/natural-antiviral-question.png)
+![第 1 页，文献数据的区间估计、柱状图和论文原图](docs/preview/natural-antiviral-background.png)
+
+![第 2 页，研究对象、核心比较与解释目标](docs/preview/natural-antiviral-question.png)
+
+![第 7 页，四个研究阶段与可编辑流程节点](docs/preview/natural-antiviral-illustrated-roadmap.png)
 
 </details>
 
 ### 流程图例
 
-![匿名记录 R-01：摘要摘录对应判定表，缺项触发全文复核并回写原记录](docs/preview/literature-record-workflow.png)
+跟着匿名记录 R-01 看一次文献初筛。摘要只描述趋势时，先标出缺少的数值，再查全文并把判定依据写回原记录。
+
+![R-01 从摘要摘录到筛选判定，再到全文复核与回写](docs/preview/literature-record-workflow.png)
 
 ## 可安装的科研 PPT Skill
 
 [`skills/research-slide-workflow/SKILL.md`](skills/research-slide-workflow/SKILL.md) 把图文修改经验整理为可复用的代理技能，适合科研组会、方法原理、技术路线和科研 Agent 工作流，也支持根据用户参考图修改已有 PPT。
 
-流程页用短标签和箭头连接步骤，在关键节点内画文档、判定表或实际产物。 [机制图参考](skills/research-slide-workflow/references/mechanism-patterns.md)
+| 遇到的问题 | 先看哪份指南 |
+| --- | --- |
+| 缩短汇报后，听众不清楚为什么选这个方法 | [项目叙事](skills/research-slide-workflow/references/research-narrative.md)把研究困难、关键观察和验证方法连起来 |
+| 流程只有步骤名，看不出信息如何变化 | [机制图模式](skills/research-slide-workflow/references/mechanism-patterns.md)用一条记录串起输入、判定与回写 |
+| 画成一排箭头后，谁在等待、谁在反馈都看不出来 | [系统图与时序图](skills/research-slide-workflow/references/system-diagrams.md)按交互、时间或控制关系选图 |
+| 准备交付，需要复核图表出处、文字和图片兼容性 | [交付检查清单](skills/research-slide-workflow/references/quality-checks.md)逐页核对最终文件 |
 
 在 Codex 里，可以请它从 [GitHub 技能目录](https://github.com/yetong0516/research-slide-workflow/tree/main/skills/research-slide-workflow)安装，再用 `$research-slide-workflow` 调用。技能可以独立安装，包含机制图参考和只依赖 Python 标准库的图片检查器。运行下文的 CLI 模板需要完整仓库、Node.js 和 npm 依赖。
 
@@ -82,7 +99,11 @@ npm ci
 npm run demo
 ```
 
-打开 `build/proposal/research-slides.pptx`。标题、说明、出处和原生数据图可以编辑；插图是独立可替换的图片对象。位图内部的线条/细胞不是独立 PowerPoint 形状。原五页精简示例可用 `npm run demo:compact`，脓毒症开题示例可用 `npm run demo:sepsis`，均为明确选择的补充示例。
+打开 `build/proposal/research-slides.pptx`。标题、说明、出处和原生数据图可以编辑；插图是独立可替换的图片对象。位图内部的线条/细胞不是独立 PowerPoint 形状。
+
+运行 `npm run demo:compact` 生成五页临床研究示例，运行 `npm run demo:feedback` 生成七页文献复核示例。两份示例都包含待检验的设想，保留草稿提示。脓毒症开题示例仍可用 `npm run demo:sepsis` 生成。
+
+两套模板都可在 `spec.json` 的 `theme` 中设置 `"panelColors": ["2364BA", "007E7A", "7450AE", "C25223"]`，按每页的栏目顺序配色。省略该项沿用原配色。原图保持原色，浅色底纹由栏目颜色生成。
 
 ## 从自己的题目开始
 

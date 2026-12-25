@@ -13,6 +13,15 @@ const S = { width: 13.333333, height: 7.5, left: 0.4, gap: 0.14, cardWidth: 3.02
 
 const cleanHex = x => typeof x === 'string' && /^#?[\da-f]{6}$/i.test(x)
   ? x.replace(/^#/, '') : undefined;
+// Each panel gets a local palette. Leave the deck theme, source art and chart data intact.
+function panelContext(context, i) {
+  const accent = cleanHex(context.panelColors?.[i]);
+  if (!accent) return context;
+  const tint = ratio => accent.match(/../g).map(channel =>
+    Math.round(255-(255-parseInt(channel, 16))*ratio).toString(16).padStart(2, '0')).join('').toUpperCase();
+  return {...context, accent, colors: {...context.colors, green: accent, line: tint(0.48), bg: tint(0.09)}};
+}
+
 const locale = language => language === 'en' ? {
   proposed: 'Proposed design', pending: 'Evidence pending', evidence: 'Published evidence', design: 'Design schematic',
   ai: 'AI design schematic', source: 'Source figure', chart: 'Redrawn from checked data',
@@ -207,8 +216,15 @@ function arrowSegment(slide, start, end, context, arrow = true, width = 1.4) {
 function addDiagram(slide, visual, frame, context) {
   const vertical = visual.direction === 'vertical';
   const count = visual.nodes.length;
-  const gap = vertical ? Math.min(0.23, frame.h/(count*3)) : Math.min(0.34, frame.w/(count*5));
-  const nodeW = vertical ? Math.min(frame.w-0.30, 3.35)
+  const index = new Map(visual.nodes.map((node, i) => [node.id, i]));
+  const span = edge => Math.abs(index.get(edge.from)-index.get(edge.to));
+  const bypasses = visual.edges.filter(edge => span(edge) > 1)
+    .sort((a, b) => span(a)-span(b) || index.get(a.from)-index.get(b.from) || index.get(a.to)-index.get(b.to));
+  const laneCount = Math.ceil(bypasses.length/2);
+  const hasMessages = visual.edges.some(edge => edge.label !== undefined);
+  const gap = hasMessages ? Math.min(1.85, frame.w*0.38)
+    : vertical ? Math.min(0.23, frame.h/(count*3)) : Math.min(0.34, frame.w/(count*5));
+  const nodeW = vertical ? Math.min(frame.w-2*Math.max(0.15, 0.035+0.12*laneCount), 3.35)
     : (frame.w-0.16-(count-1)*gap)/count;
   const nodeH = vertical ? Math.min(0.85, (frame.h-0.30-(count-1)*gap)/count)
     : Math.min(1.12, Math.max(0.66, frame.h*0.30));
@@ -216,44 +232,47 @@ function addDiagram(slide, visual, frame, context) {
   const boxes = new Map(visual.nodes.map((node, i) => [node.id, {
     x: vertical ? frame.x+(frame.w-nodeW)/2 : frame.x+0.08+i*(nodeW+gap),
     y: vertical ? frame.y+(frame.h-totalHeight)/2+i*(nodeH+gap) : frame.y+(frame.h-nodeH)/2,
-    w: nodeW, h: nodeH, index: i,
+    w: nodeW, h: nodeH,
   }]));
-  // Nonadjacent links travel outside the node row/column, so they never cross labels.
-  for (const [i, edge] of (visual.edges ?? []).entries()) {
+  // Work along the node sequence and across it, transposing only at draw time.
+  const point = (along, across) => vertical ? {x: across, y: along} : {x: along, y: across};
+  const center = vertical ? frame.x+frame.w/2 : frame.y+frame.h/2;
+  const thickness = vertical ? nodeW : nodeH;
+  const length = vertical ? nodeH : nodeW;
+  const start = box => vertical ? box.y : box.x;
+  for (const edge of visual.edges) {
     const from = boxes.get(edge.from), to = boxes.get(edge.to);
-    if (!from || !to) continue; // validateSpec rejects unresolved node IDs.
-    const adjacent = Math.abs(from.index-to.index) === 1;
-    if (vertical) {
-      const forward = to.index > from.index;
-      if (adjacent) {
-        arrowSegment(slide,
-          { x: from.x+from.w/2, y: forward ? from.y+from.h : from.y },
-          { x: to.x+to.w/2, y: forward ? to.y : to.y+to.h }, context);
-      } else {
-        const right = i%2 === 0;
-        const lane = right ? frame.x+frame.w-0.035 : frame.x+0.035;
-        const start = { x: right ? from.x+from.w : from.x, y: from.y+from.h/2 };
-        const end = { x: right ? to.x+to.w : to.x, y: to.y+to.h/2 };
-        arrowSegment(slide, start, { x: lane, y: start.y }, context, false);
-        arrowSegment(slide, { x: lane, y: start.y }, { x: lane, y: end.y }, context, false);
-        arrowSegment(slide, { x: lane, y: end.y }, end, context);
-      }
-    } else {
-      const forward = to.index > from.index;
-      if (adjacent) {
-        arrowSegment(slide,
-          { x: forward ? from.x+from.w : from.x, y: from.y+from.h/2 },
-          { x: forward ? to.x : to.x+to.w, y: to.y+to.h/2 }, context);
-      } else {
-        const above = i%2 === 0;
-        const lane = above ? frame.y+0.06 : frame.y+frame.h-0.06;
-        const start = { x: from.x+from.w/2, y: above ? from.y : from.y+from.h };
-        const end = { x: to.x+to.w/2, y: above ? to.y : to.y+to.h };
-        arrowSegment(slide, start, { x: start.x, y: lane }, context, false);
-        arrowSegment(slide, { x: start.x, y: lane }, { x: end.x, y: lane }, context, false);
-        arrowSegment(slide, { x: end.x, y: lane }, end, context);
-      }
+    if (span(edge) !== 1) continue;
+    const forward = start(from) < start(to);
+    const reciprocal = visual.edges.some(other => other.from === edge.to && other.to === edge.from);
+    const offset = reciprocal ? Math.min(0.18, thickness/5) : 0;
+    const track = center + (forward ? -offset : offset);
+    arrowSegment(slide, point(start(from)+(forward ? length : 0), track),
+      point(start(to)+(forward ? 0 : length), track), context);
+    // Labelled pairs reserve a central gap. Keep text outside the two arrows.
+    if (edge.label !== undefined) {
+      addText(slide, edge.label, {
+        x: frame.x+(frame.w-gap)/2+0.02, y: track+(forward ? -0.33 : 0.03), w: gap-0.04, h: 0.30,
+      }, context, Math.min(15, Math.floor((gap-0.08)*72/[...edge.label].length)),
+      { align: 'center', bold: true, color: context.colors.green });
     }
+  }
+
+  // Shorter bypasses run closer to the nodes. Alternate sides and separate the
+  // attachment points too, so paths sharing a node do not hide each other's tips.
+  const margin = ((vertical ? frame.w : frame.h)-thickness)/2;
+  for (const [i, edge] of bypasses.entries()) {
+    const side = i%2 === 0 ? -1 : 1;
+    const boundary = center + side*thickness/2;
+    const lane = boundary + side*(margin-0.035)*(Math.floor(i/2)+1)/laneCount;
+    const port = id => {
+      const peers = bypasses.filter((e, j) => j%2 === i%2 && (e.from === id || e.to === id));
+      return start(boxes.get(id)) + length*(peers.indexOf(edge)+1)/(peers.length+1);
+    };
+    const a = port(edge.from), b = port(edge.to);
+    arrowSegment(slide, point(a, boundary), point(a, lane), context, false);
+    arrowSegment(slide, point(a, lane), point(b, lane), context, false);
+    arrowSegment(slide, point(b, lane), point(b, boundary), context);
   }
   for (const node of visual.nodes) {
     const box = boxes.get(node.id);
@@ -348,18 +367,19 @@ async function chainSlide(slide, slideSpec, context) {
     ? ['Problem', 'Current state', 'Approach', 'Objective'] : ['问题', '现状', '对策', '目标'];
   const gap = 0.24, width = (12.13-3*gap)/4;
   for (const [i, card] of slideSpec.cards.entries()) {
+    const panel = panelContext(context, i);
     const x = 0.60+i*(width+gap);
-    topicFrame(slide, card.id, { x, y: 1.23, w: width, h: 5.70 }, context);
-    addText(slide, stages[i], { x: x+0.14, y: 1.40, w: width-0.28, h: 0.40 }, context, 22,
-      { color: context.colors.green, bold: true, align: 'center' });
+    topicFrame(slide, card.id, { x, y: 1.23, w: width, h: 5.70 }, panel);
+    addText(slide, stages[i], { x: x+0.14, y: 1.40, w: width-0.28, h: 0.40 }, panel, 22,
+      { color: panel.colors.green, bold: true, align: 'center' });
     if (card.heading !== stages[i]) addText(slide, card.heading,
-      { x: x+0.14, y: 1.92, w: width-0.28, h: 0.49 }, context, 18,
+      { x: x+0.14, y: 1.92, w: width-0.28, h: 0.49 }, panel, 18,
       { bold: true, align: 'center' });
-    await addVisual(slide, card, { x: x+0.14, y: 2.53, w: width-0.28, h: 2.65 }, context);
-    addText(slide, card.caption, { x: x+0.14, y: 5.40, w: width-0.28, h: 1.32 }, context, 18,
+    await addVisual(slide, card, { x: x+0.14, y: 2.53, w: width-0.28, h: 2.65 }, panel);
+    addText(slide, card.caption, { x: x+0.14, y: 5.40, w: width-0.28, h: 1.32 }, panel, 18,
       { align: 'center', valign: 'top' });
     if (i < 3) arrowSegment(slide,
-      { x: x+width+0.04, y: 1.60 }, { x: x+width+gap-0.04, y: 1.60 }, context);
+      { x: x+width+0.04, y: 1.60 }, { x: x+width+gap-0.04, y: 1.60 }, panel);
   }
   proposalFooter(slide, slideSpec, context);
 }
@@ -370,15 +390,16 @@ async function questionSlide(slide, slideSpec, context) {
     { bold: true, color: context.colors.green, align: 'center' });
   const gap = 0.46, width = (12.13-2*gap)/3;
   for (const [i, card] of slideSpec.cards.entries()) {
+    const panel = panelContext(context, i);
     const x = 0.60+i*(width+gap);
-    topicFrame(slide, card.id, { x, y: 2.23, w: width, h: 4.70 }, context);
-    addText(slide, card.heading, { x: x+0.16, y: 2.42, w: width-0.32, h: 0.52 }, context, 22,
-      { color: context.colors.green, bold: true, align: 'center' });
-    await addVisual(slide, card, { x: x+0.16, y: 3.10, w: width-0.32, h: 2.57 }, context);
-    addText(slide, card.caption, { x: x+0.16, y: 5.91, w: width-0.32, h: 0.82 }, context, 18,
+    topicFrame(slide, card.id, { x, y: 2.23, w: width, h: 4.70 }, panel);
+    addText(slide, card.heading, { x: x+0.16, y: 2.42, w: width-0.32, h: 0.52 }, panel, 22,
+      { color: panel.colors.green, bold: true, align: 'center' });
+    await addVisual(slide, card, { x: x+0.16, y: 3.10, w: width-0.32, h: 2.57 }, panel);
+    addText(slide, card.caption, { x: x+0.16, y: 5.91, w: width-0.32, h: 0.82 }, panel, 18,
       { align: 'center', valign: 'top' });
     if (i < 2) arrowSegment(slide,
-      { x: x+width+0.07, y: 4.20 }, { x: x+width+gap-0.07, y: 4.20 }, context);
+      { x: x+width+0.07, y: 4.20 }, { x: x+width+gap-0.07, y: 4.20 }, panel);
   }
   proposalFooter(slide, slideSpec, context);
 }
@@ -423,7 +444,7 @@ async function splitSlide(slide, slideSpec, context) {
       await splitPanel(slide, card, {
         x: 0.60+(i%2)*(width+gap), y: 1.26+(compact ? Math.floor(i/2)*2.87 : 0),
         w: width, h: height,
-      }, context, compact, slideSpec.kind !== 'preliminary');
+      }, panelContext(context, i), compact, slideSpec.kind !== 'preliminary');
     }
   }
   proposalFooter(slide, slideSpec, context);
@@ -433,26 +454,27 @@ async function roadmapSlide(slide, slideSpec, context) {
   const gap = 0.28, width = (12.13-3*gap)/4;
   const hasIllustratedSteps = slideSpec.cards.some(card => card.steps);
   for (const [i, card] of slideSpec.cards.entries()) {
+    const panel = panelContext(context, i);
     const x = 0.60+i*(width+gap);
-    topicFrame(slide, card.id, { x, y: 1.23, w: width, h: 5.70 }, context);
+    topicFrame(slide, card.id, { x, y: 1.23, w: width, h: 5.70 }, panel);
     const steps = card.steps;
     if (!hasIllustratedSteps) {
       addText(slide, String(i+1).padStart(2, '0'), { x: x+0.14, y: 1.40, w: width-0.28, h: 0.38 },
-        context, 20, { bold: true, color: context.colors.green, align: 'center' });
+        panel, 20, { bold: true, color: panel.colors.green, align: 'center' });
     }
     if (i < 3) arrowSegment(slide,
-      { x: x+width+0.04, y: 1.60 }, { x: x+width+gap-0.04, y: 1.60 }, context);
-    addText(slide, card.heading, { x: x+0.14, y: hasIllustratedSteps ? 1.34 : 1.93, w: width-0.28, h: 0.53 }, context, 22,
-      { color: context.colors.green, bold: true, align: 'center' });
-    await addVisual(slide, card, { x: x+0.14, y: hasIllustratedSteps ? 2.06 : 2.64, w: width-0.28, h: 2.64 }, context);
+      { x: x+width+0.04, y: 1.60 }, { x: x+width+gap-0.04, y: 1.60 }, panel);
+    addText(slide, card.heading, { x: x+0.14, y: hasIllustratedSteps ? 1.34 : 1.93, w: width-0.28, h: 0.53 }, panel, 22,
+      { color: panel.colors.green, bold: true, align: 'center' });
+    await addVisual(slide, card, { x: x+0.14, y: hasIllustratedSteps ? 2.06 : 2.64, w: width-0.28, h: 2.64 }, panel);
     if (steps) {
       const nodes = steps.map((label, index) => ({ id: `${index}`, label }));
       const edges = nodes.slice(1).map((node, index) => ({ from: nodes[index].id, to: node.id }));
       addDiagram(slide, { direction: 'vertical', nodes, edges },
-        { x: x+0.14, y: 4.77, w: width-0.28, h: 1.86 }, context);
+        { x: x+0.14, y: 4.77, w: width-0.28, h: 1.86 }, panel);
     } else if (card.caption) {
       addText(slide, card.caption, { x: x+0.14, y: hasIllustratedSteps ? 4.92 : 5.50, w: width-0.28, h: 1.24 },
-        context, 18, { align: 'center', valign: 'top' });
+        panel, 18, { align: 'center', valign: 'top' });
     }
   }
   proposalFooter(slide, slideSpec, context);
@@ -473,23 +495,31 @@ async function cardsSlide(slide, slideSpec, context) {
   const C = context.colors;
   const colors = [C.blue, C.teal, C.mint, C.gold];
   for (const [i, card] of slideSpec.cards.entries()) {
+    const panel = panelContext(context, i);
+    const accent = panel.accent ?? C.green;
     const x = S.left + i*(S.cardWidth + S.gap);
     slide.addShape(context.pptx.ShapeType.rect, { x, y: 1.36, w: S.cardWidth, h: 0.56,
-      line: { color: C.green, transparency: 100 }, fill: { color: C.green } });
-    addText(slide, `${String(i+1).padStart(2, '0')}  ${card.heading}`,
+      line: { color: accent, transparency: 100 }, fill: { color: accent } });
+    const citation = card.statementType === 'evidence'
+      ? ' '+sourceNumbers(card.evidence.sourceIds, context) : '';
+    addText(slide, `${String(i+1).padStart(2, '0')}  ${card.heading}${citation}`,
       { x: x+0.07, y: 1.40, w: S.cardWidth-0.14, h: 0.46 }, context, 18,
       { bold: true, color: C.white, align: 'center' });
     if (i < 3) slide.addShape(context.pptx.ShapeType.chevron,
       { x: x+S.cardWidth+0.018, y: 1.55, w: 0.104, h: 0.20,
         line: { transparency: 100 }, fill: { color: C.teal } });
     slide.addShape(context.pptx.ShapeType.rect, { x, y: 2.08, w: S.cardWidth, h: 4.36,
-      line: { color: C.line, width: 0.7 }, fill: { color: C.white } });
+      line: { color: panel.colors.line, width: 0.7 }, fill: { color: C.white } });
+    if (panel.accent) slide.addShape(context.pptx.ShapeType.rect, {
+      x, y: 5.22, w: S.cardWidth, h: 1.22,
+      line: { transparency: 100 }, fill: { color: panel.colors.bg },
+    });
     slide.addShape(context.pptx.ShapeType.rect, { x, y: 2.04, w: S.cardWidth, h: 0.04,
-      line: { transparency: 100 }, fill: { color: colors[i] } });
+      line: { transparency: 100 }, fill: { color: panel.accent ?? colors[i] } });
     await addVisual(slide, card,
-      { x: x+0.075, y: 2.16, w: S.cardWidth-0.15, h: 2.98 }, context);
-    addText(slide, card.caption, { x: x+0.14, y: 5.28, w: S.cardWidth-0.28, h: 0.97 },
-      context, 18, { align: 'center', valign: 'top' });
+      { x: x+0.075, y: 2.16, w: S.cardWidth-0.15, h: 2.98 }, card.visual.type === 'diagram' ? panel : context);
+    addText(slide, card.caption, { x: x+0.14, y: panel.accent ? 5.34 : 5.28, w: S.cardWidth-0.28, h: 0.97 },
+      context, 18, { align: 'center', valign: panel.accent ? 'mid' : 'top' });
   }
   slide.addNotes(notesFor(slideSpec, context));
 }
@@ -530,6 +560,7 @@ export async function renderPresentation(input, { baseDir = process.cwd(), outpu
     if (Object.hasOwn(colors, key) && cleanHex(value)) colors[key] = cleanHex(value);
   }
   const context = {
+    panelColors: Array.isArray(spec.theme?.panelColors) ? spec.theme.panelColors : undefined,
     pptx, colors, font: spec.theme?.fontFace ?? 'Arial',
     references: spec.references, labels: locale(spec.language),
     baseDir: path.resolve(baseDir), warnings: [], language: spec.language, topic: spec.topic ?? spec.title,

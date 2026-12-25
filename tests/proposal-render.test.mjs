@@ -120,7 +120,17 @@ test('compact demo keeps its five pages, charts and separate images while moving
     const output = await renderPresentation(spec, {baseDir, outputPath: path.join(dir, 'deck.pptx')});
     assert.equal(output.slideCount, 5);
     const entries = zipEntries(await fs.readFile(output.outputPath));
-    assert.ok(entries.get('ppt/slides/slide1.xml').includes(spec.slides[0].title));
+    const background = entries.get('ppt/slides/slide1.xml');
+    assert.ok(background.includes(spec.slides[0].title));
+    assert.ok(visibleText(background).includes('疾病负担 [1]'));
+    assert.ok(visibleText(background).includes('识别局限 [2]'));
+    const saved = zipEntries(await fs.readFile('examples/demo/example.pptx'));
+    const preview = 'ppt/slides/slide2.xml';
+    assert.equal(visibleText(saved.get(preview)), visibleText(entries.get(preview)));
+    for (const color of spec.theme.panelColors) {
+      assert.ok(entries.get(preview).includes(`<a:srgbClr val="${color}"`));
+      assert.ok(saved.get(preview).includes(`<a:srgbClr val="${color}"`));
+    }
     assert.ok(!visibleText(entries.get('ppt/slides/slide1.xml')).includes('原始数据的解释条件'));
     assert.ok(entries.get('ppt/notesSlides/notesSlide1.xml').includes('原始数据的解释条件'));
     assert.ok([...entries.keys()].some(name => /^ppt\/charts\/chart\d+\.xml$/.test(name)));
@@ -151,5 +161,94 @@ test('reviewed literature basis uses one complete frame and retains chart data, 
     assert.ok(visibleText(entries.get('ppt/slides/slide8.xml')).includes(demo.references[0].title));
     const chart = [...entries].find(([name]) => /^ppt\/charts\/chart\d+\.xml$/.test(name))[1];
     for (const value of demo.slides[0].cards[0].visual.series[0].values) assert.ok(chart.includes(`<c:v>${value}</c:v>`));
+  } finally { await fs.rm(dir, {recursive: true, force: true}); }
+});
+
+function diagramLines(xml) {
+  const lines = [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)]
+    .map(([shape]) => shape).filter(shape => shape.includes('prst="line"'));
+  return lines.map(shape => {
+    const [, x, y] = shape.match(/<a:off x="(\d+)" y="(\d+)"/);
+    const [, w, h] = shape.match(/<a:ext cx="(\d+)" cy="(\d+)"/);
+    return {x: +x, y: +y, w: +w, h: +h, flipH: shape.includes('flipH="1"'),
+      flipV: shape.includes('flipV="1"'), arrow: shape.includes('End type="triangle"')};
+  });
+}
+
+test('reciprocal arrows and overlapping feedback paths have distinct editable lines on both axes', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'feedback-'));
+  try {
+    const spec = proposal();
+    for (const [i, direction] of ['horizontal', 'vertical'].entries()) {
+      const pair = card('pair', direction, 2), loop = card('loop', direction, 5);
+      const edges = (visual, pairs) => pairs.map(([a, b]) => ({from: visual.nodes[a].id, to: visual.nodes[b].id}));
+      pair.visual.edges = edges(pair.visual, [[1, 0], [0, 1]]);
+      loop.visual.edges = edges(loop.visual, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [3, 0], [2, 0], [0, 4]]);
+      spec.slides[2+i].cards = [pair, loop].map(c => ({...c, id: c.id+i}));
+    }
+    const output = await renderPresentation(spec, {baseDir: dir, outputPath: path.join(dir, 'feedback.pptx')});
+    const entries = zipEntries(await fs.readFile(output.outputPath));
+    for (const [i, vertical] of [false, true].entries()) {
+      const lines = diagramLines(entries.get(`ppt/slides/slide${3+i}.xml`));
+      const pair = lines.slice(0, 2);
+      assert.equal(lines.filter(l => l.arrow).length, 10, 'one arrowhead for each directed edge');
+      assert.ok(pair.every(l => l.arrow && (vertical ? l.h > 0 : l.w > 0)));
+      assert.deepEqual(pair.map(l => vertical ? l.flipV : l.flipH).sort(), [false, true]);
+      assert.notEqual(vertical ? pair[0].x : pair[0].y, vertical ? pair[1].x : pair[1].y);
+      for (const [j, a] of lines.entries()) {
+        assert.ok((a.h > 0) !== (a.w > 0), 'each segment is nonempty and orthogonal');
+        for (const b of lines.slice(j+1)) {
+          if (!a.h && !b.h && a.y === b.y) assert.ok(a.x+a.w <= b.x || b.x+b.w <= a.x, 'horizontal overlap');
+          if (!a.w && !b.w && a.x === b.x) assert.ok(a.y+a.h <= b.y || b.y+b.h <= a.y, 'vertical overlap');
+        }
+      }
+    }
+  } finally { await fs.rm(dir, {recursive: true, force: true}); }
+});
+
+test('screening example keeps both messages editable and the return path in the saved slide', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'screening-'));
+  try {
+    const spec = JSON.parse(await fs.readFile('examples/feedback/spec.json', 'utf8'));
+    const output = await renderPresentation(spec, {outputPath: path.join(dir, 'deck.pptx')});
+    const entries = zipEntries(await fs.readFile(output.outputPath));
+    assert.equal(output.slideCount, 7);
+    const saved = zipEntries(await fs.readFile('examples/feedback/example.pptx'));
+    for (let page = 1; page <= output.slideCount; page++) {
+      const part = `ppt/slides/slide${page}.xml`;
+      assert.equal(visibleText(saved.get(part)), visibleText(entries.get(part)), `sample slide ${page} matches spec`);
+    }
+    const slide = entries.get('ppt/slides/slide4.xml');
+    assert.doesNotMatch(slide, /<p:pic>/);
+    const arrows = diagramLines(slide).filter(line => line.arrow);
+    assert.equal(arrows.length, 6);
+    for (const [i, label] of ['缺项清单', '原文摘录'].entries()) {
+      const shape = [...slide.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].find(([s]) => s.includes(`<a:t>${label}</a:t>`));
+      assert.ok(shape, `editable message: ${label}`);
+      const [, y] = shape[0].match(/<a:off x="\d+" y="(\d+)"/);
+      const [, h] = shape[0].match(/<a:ext cx="\d+" cy="(\d+)"/);
+      assert.ok(i === 0 ? Number(y)+Number(h) < arrows[0].y : Number(y) > arrows[1].y, 'label clears its arrow');
+    }
+    assert.match(entries.get('ppt/notesSlides/notesSlide4.xml'), /保留原判/);
+  } finally { await fs.rm(dir, {recursive: true, force: true}); }
+});
+
+test('panel accents stay local and invalid or absent colors keep the theme defaults', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'panel-colors-'));
+  try {
+    const spec = proposal();
+    spec.theme = {panelColors: ['#215783', 'invalid', '73419D']};
+    const output = await renderPresentation(spec, {baseDir: dir, outputPath: path.join(dir, 'palette.pptx')});
+    const entries = zipEntries(await fs.readFile(output.outputPath));
+    for (const i of [1, 2, 3, 6]) {
+      const frames = topicFrames(entries.get(`ppt/slides/slide${i}.xml`));
+      for (const [index, frame] of frames.entries()) {
+        const color = ['215783', '075238', '73419D', '075238'][index];
+        assert.ok(frame.includes(`<a:srgbClr val="${color}"`), `page ${i}, frame ${index}`);
+      }
+    }
+    const refs = entries.get('ppt/slides/slide7.xml');
+    assert.doesNotMatch(refs, /215783|73419D/);
+    assert.match(refs, /075238/);
   } finally { await fs.rm(dir, {recursive: true, force: true}); }
 });

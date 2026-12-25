@@ -1,6 +1,6 @@
 ---
 name: research-slide-workflow
-description: Create or revise research proposals, group meeting slides, scientific methods, technical routes and research-agent workflows with traceable evidence and editable diagrams. Use for business, industry and course presentations including market data, product comparisons, scenario demonstrations, engineering tradeoffs and budgets. Retain original source exhibits and distinguish them from the team's designs, calculations and results.
+description: Create or revise research proposals, group meeting slides, scientific methods, technical routes and research-agent workflows with traceable evidence and editable diagrams. Connect research motivation to evaluation and illustrate system interactions, timing and feedback. Use for business, industry and course presentations including market data, product comparisons, scenario demonstrations, engineering tradeoffs and budgets. Retain original source exhibits and distinguish them from the team's designs, calculations and results.
 license: LicenseRef-RSW-Noncommercial-Research-1.0
 ---
 
@@ -57,6 +57,7 @@ license: LicenseRef-RSW-Noncommercial-Research-1.0
 | --- | --- |
 | 输入如何成为输出 | 字段映射、文档与结构表、转换前后对应图 |
 | 多步骤或多角色协作 | 流程节点、分支、人工关口和异常回路 |
+| 谁发出请求、谁等待、结果回到哪里 | 参照[系统图与时序图](references/system-diagrams.md)，标明传递的内容、并行区间或反馈路径 |
 | 网络、矩阵或模型计算 | 与实际对象、维度及关系一致的机制小图 |
 | 直接引用外部图表 | 嵌入可复用的原件，注明出处 |
 | 自有数据或新增分析 | 可编辑图表，注明数据来源、计算方法与假设 |
