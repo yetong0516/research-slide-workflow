@@ -3,6 +3,10 @@
   "template": "proposal",
   "title": "摘要缺少定量结果时的文献筛选与全文复核",
   "language": "zh-CN",
+  "theme": {
+    "colors": {"green": "142F4D", "text": "18354B"},
+    "panelColors": ["2364BA", "007E7A", "7450AE", "C25223"]
+  },
   "references": [
     {
       "id": "record",
