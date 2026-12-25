@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -17,12 +18,48 @@ from zipfile import ZipFile, BadZipFile
 P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
 A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
+MC = '{http://schemas.openxmlformats.org/markup-compatibility/2006}'
+SUPPORTED = {ns[1:-1] for ns in (A, P, R)}
+
+
+def resolve_alternatives(raw):
+    """Splice one branch into its parent before scanning slides, objects or notes."""
+    # Requires lists prefixes whose meaning may be local to the Choice itself.
+    scopes = [{}]
+    elements = []
+    pending = {}
+    supported = set()
+    parser = ET.iterparse(BytesIO(raw), events=('start-ns', 'start', 'end'))
+    for event, node in parser:
+        if event == 'start-ns':
+            prefix, uri = node
+            pending[prefix] = uri
+        elif event == 'start':
+            scopes.append({**scopes[-1], **pending} if pending else scopes[-1])
+            pending.clear()
+            elements.append(node)
+            if node.tag == MC+'Choice':
+                required = node.get('Requires', '').split()
+                if required and all(scopes[-1].get(key) in SUPPORTED for key in required):
+                    supported.add(node)
+        else:
+            elements.pop()
+            scopes.pop()
+            if node.tag == MC+'AlternateContent' and elements:
+                branch = next((c for c in node if c in supported), node.find(MC+'Fallback'))
+                parent = elements[-1]
+                index = list(parent).index(node)
+                parent[index:index+1] = list(branch) if branch is not None else []
+    return parser.root
 
 
 def xml(z, part):
     if z.getinfo(part).file_size > 32 * 1024**2:
         raise ValueError('XML part larger than 32 MiB')
-    return ET.fromstring(z.read(part))
+    raw = z.read(part)
+    if b'AlternateContent' in raw or b'\x00' in raw:
+        return resolve_alternatives(raw)
+    return ET.fromstring(raw)
 
 
 def rels(z, part):
@@ -99,8 +136,13 @@ def read_deck(path):
                     if ph is not None and ph.get('type') in ('dt', 'sldNum', 'ftr', 'hdr'):
                         continue
                     kind = sh.tag.split('}')[-1]
-                    if sh.find('.//'+A+'tbl') is not None:
+                    table = sh.find('.//'+A+'tbl')
+                    cells = None
+                    if table is not None:
                         kind = 'table'
+                        # Retain empty cells, column breaks and row boundaries.
+                        cells = tuple(tuple(compact(plain(cell)) for cell in row.findall(A+'tc'))
+                                      for row in table.findall(A+'tr'))
                     elif sh.find('.//{*}chart') is not None:
                         kind = 'chart'
                     blip = sh.find('.//'+A+'blip')
@@ -128,7 +170,7 @@ def read_deck(path):
                         for font in fmt:
                             if font.tag in (A+'ea', A+'latin') and font.get('typeface'):
                                 fonts[font.get('typeface')] += weight
-                    parts.append(dict(kind=kind, text=content, box=box, media=media))
+                    parts.append(dict(kind=kind, text=content, box=box, media=media, cells=cells))
 
             tree = slide.find(P+'cSld/'+P+'spTree')
             if tree is not None:
@@ -164,6 +206,16 @@ def tokens(slide):
 
 def media(slide):
     return {p['media'] for p in slide['parts'] if p['media']}
+
+
+def text_objects(slide):
+    return [p['cells'] if p['cells'] is not None else compact(p['text'])
+            for p in slide['parts'] if p['text'] or p['cells'] is not None]
+
+
+def image_assignments(slide):
+    # The image set matches pages even after a swap. Compare placement separately.
+    return [(p['kind'], p['box'], p['media']) for p in slide['parts'] if p['media']]
 
 
 def features(slides, extract):
@@ -259,12 +311,13 @@ def compare(before, after, pins=(), include_text=False):
     for i, (j, score, via) in sorted(matched.items()):
         a, b = before[i-1], after[j-1]
         crossed = any((i-x)*(j-y) < 0 for x, (y, _, _) in matched.items())
+        ta, tb = text_objects(a), text_objects(b)
         rows.append(dict(before=i, after=j, via=via, similarity=score, relative_order_changed=crossed,
-                         text_changed=compact(content(a)) != compact(content(b)),
-                         same_text_objects=Counter(compact(p['text']) for p in a['parts'] if p['text']) ==
-                                           Counter(compact(p['text']) for p in b['parts'] if p['text']),
+                         text_changed=ta != tb,
+                         same_text_objects=Counter(ta) == Counter(tb),
                          hidden_changed=a['hidden'] != b['hidden'],
-                         media_changed=media(a) != media(b),
+                         media_changed=image_assignments(a) != image_assignments(b),
+                         media_set_changed=media(a) != media(b),
                          notes_changed=compact(a['notes']) != compact(b['notes']),
                          chars_delta=len(compact(content(b))) - len(compact(content(a))),
                          layout_changed=[(p['kind'],p['box']) for p in a['parts']] !=

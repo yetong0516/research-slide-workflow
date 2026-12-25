@@ -23,14 +23,16 @@ async function fixture(items) {
     `<p:sldId id="${256+i}" r:id="id${i}"/>`).join('')}</p:sldIdLst><p:sldSz cx="1200" cy="600"/></p:presentation>`);
   z.file('ppt/_rels/presentation.xml.rels', links(items.map((_,i) =>
     `<Relationship Id="id${i}" Type="${r}/slide" Target="/ppt/slides/slide${items.length-i}.xml"/>`).join('')));
-  items.forEach(({body, hidden, media, note},i) => {
+  items.forEach(({body, hidden, media, extraImage, note},i) => {
     const n = items.length-i;
     z.file(`ppt/slides/slide${n}.xml`, `<p:sld ${ns} show="${hidden ? 0 : 1}"><p:cSld><p:spTree>${body}</p:spTree></p:cSld></p:sld>`);
     const rel = `<Relationship Id="ext" Type="${r}/image" TargetMode="External" Target="https://example.invalid/never"/>`;
     z.file(`ppt/slides/_rels/slide${n}.xml.rels`, links(rel +
+      (extraImage ? `<Relationship Id="extra" Type="${r}/image" Target="../media/extra${n}.png"/>` : '') +
       (media ? `<Relationship Id="im" Type="${r}/image" Target="../media/item${n}.png"/>` : '') +
       (note ? `<Relationship Id="nt" Type="${r}/notesSlide" Target="../notesSlides/notesSlide${n}.xml"/>` : '')));
     if (media) z.file(`ppt/media/item${n}.png`, media);
+    if (extraImage) z.file(`ppt/media/extra${n}.png`, extraImage);
     if (note) z.file(`ppt/notesSlides/notesSlide${n}.xml`, `<p:notes ${ns}>${txt(note)}</p:notes>`);
   });
   return z.generateAsync({type: 'nodebuffer'});
@@ -131,4 +133,63 @@ test('text box reordering stays distinct from a change in wording', async t => {
   assert.equal(x.pairs[0].text_changed,true);
   assert.equal(x.pairs[0].same_text_objects,true);
   assert.equal(x.pairs[0].chars_delta,0);
+});
+
+const mc = o + 'markup-compatibility/2006';
+const alternatives = (choices, fallback) =>
+  `<mc:AlternateContent xmlns:mc="${mc}">${choices}<mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`;
+
+test('choose the first supported namespace branch, without reading the fallback twice', async t => {
+  const body = alternatives(
+    `<mc:Choice xmlns:newer="urn:unsupported" Requires="a newer">${B.body}</mc:Choice>` +
+    `<mc:Choice xmlns:alias="${p}" Requires="alias a">${A.body}${pic('im')}</mc:Choice>` +
+    `<mc:Choice Requires="p">${C.body}</mc:Choice>`, txt('unused fallback'));
+  const after = {body:A.body+pic('im'),media:'photo'};
+  const result = (await setup(t,[{body,media:'photo'}],[after])).compare('--include-text');
+  assert.equal(result.before[0].text_objects,1);
+  assert.equal(result.before[0].pictures,1);
+  assert.equal(result.pairs[0].text_changed,false);
+  assert.equal(result.pairs[0].media_changed,false);
+  assert.doesNotMatch(JSON.stringify(result),/unused fallback/);
+});
+
+test('unsupported choices fall back once, even inside groups and nested markup', async t => {
+  const nested = alternatives(`<mc:Choice Requires="p">${A.body}</mc:Choice>`, C.body);
+  const body = '<p:grpSp>'+alternatives(
+    `<mc:Choice xmlns:p="urn:future" Requires="p">${B.body}</mc:Choice>`,nested)+'</p:grpSp>';
+  const result = (await setup(t,[{body}],[A])).compare();
+  assert.equal(result.before[0].text_objects,1);
+  assert.equal(result.pairs[0].text_changed,false);
+});
+
+const table = rows => '<p:graphicFrame><a:graphic><a:graphicData><a:tbl>' +
+  rows.map(cells=>'<a:tr>'+cells.map(value=>
+    `<a:tc><a:txBody><a:p><a:r><a:t>${value}</a:t></a:r></a:p></a:txBody></a:tc>`).join('')+
+    '</a:tr>').join('')+'</a:tbl></a:graphicData></a:graphic></p:graphicFrame>';
+
+test('changed table cells remain detectable when concatenated digits and character counts agree', async t => {
+  const {compare} = await setup(t,[{body:table([['1','23']])}],[{body:table([['12','3']])}]);
+  const [pair] = compare('--pair','1:1').pairs;
+  assert.equal(pair.text_changed,true);
+  assert.equal(pair.same_text_objects,false);
+  assert.equal(pair.chars_delta,0);
+});
+
+test('table comparison keeps empty cells and row breaks but normalizes whitespace inside a cell', async t => {
+  const pages = rows => rows.map(cells=>({body:table(cells)}));
+  const before = pages([[['1','','2']], [['1','2']], [['1','2 3']]]);
+  const after = pages([[['1','2','']], [['1'],['2']], [[' 1 ','23']]]);
+  const output = (await setup(t,before,after)).compare('--pair','1:1','--pair','2:2','--pair','3:3');
+  assert.deepEqual(output.pairs.map(p=>p.text_changed),[true,true,false]);
+});
+
+test('swapping existing pictures at fixed positions changes their assignment, not the layout', async t => {
+  const page = (left,right) => ({body:pic(left)+pic(right).replace('x="0"','x="600"'),
+    media:'first-pixel-data', extraImage:'second-pixel-data'});
+  const {compare} = await setup(t,[page('im','extra')],[page('extra','im')]);
+  const report = compare();
+  assert.equal(report.pairs[0].layout_changed,false);
+  assert.equal(report.pairs[0].media_changed,true);
+  assert.equal(report.pairs[0].media_set_changed,false);
+  assert.doesNotMatch(JSON.stringify(report),/pixel-data/);
 });
