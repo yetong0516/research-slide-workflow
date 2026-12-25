@@ -43,6 +43,29 @@
 
 ## 可安装的科研 PPT Skill
 
+| 你手头有什么 | 可以调用 |
+| --- | --- |
+| 题目、文献、数据或待修改的科研图 | [research-slide-workflow](skills/research-slide-workflow/SKILL.md) 处理科研证据、结构和图形表达 |
+| 自己做的旧 PPT、生成稿与亲改定稿，或希望延续自己的讲述方式 | [slides-like-me](skills/slides-like-me/SKILL.md) 从版本差异里判断什么要讲、哪张图要放大、哪些页留给问答 |
+
+### Slides Like Me · 从作者改过的页面学习
+
+可以单独安装 [skills/slides-like-me](https://github.com/yetong0516/research-slide-workflow/tree/main/skills/slides-like-me) 目录。以下两种用法都不需要上传历史材料到本仓库。
+
+> $slides-like-me 对照上次的初稿和我改完的答辩稿，先找问答分隔页。告诉我哪些是原模板，哪些改动值得用到这次汇报。先别改稿。
+
+> $slides-like-me 这次要现场展示一个工具，还要发 PDF。保留指定模板，只改演示段。请把必须看现场操作才懂的地方标出来。
+
+[场景指南](skills/slides-like-me/references/plays.md)覆盖奖学金答辩、技术分享、路演、组会和年度汇报。参考稿里的个人经历、原图和数字不会自动成为新稿的事实依据。若需要离线读出页序、隐藏页、重复备注和可能对应的页面，用 Python 3.10+ 运行下列命令。
+
+~~~sh
+python3 skills/slides-like-me/scripts/compare_slides.py draft.pptx revised.pptx
+~~~
+
+脚本只读文件，默认输出不包含正文和备注原文。自动匹配需要人工复核，不能证明编辑者身份。详见[对照方法与限制](skills/slides-like-me/references/compare.md)和[虚构试用案例](skills/slides-like-me/evals/cases.md)。两项技能均适用[项目许可](LICENSE)。
+
+### Research Slide Workflow · 组织科研证据与图形
+
 [`skills/research-slide-workflow/SKILL.md`](skills/research-slide-workflow/SKILL.md) 把图文修改经验整理为可复用的代理技能，适合科研组会、方法原理、技术路线和科研 Agent 工作流，也支持根据用户参考图修改已有 PPT。
 
 | 遇到的问题 | 先看哪份指南 |
